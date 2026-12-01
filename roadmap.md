@@ -1,5 +1,5 @@
 # Phase 4
-- [ ] Publish current agent code and run one agent; confirm whether new real posts are discovered.
+- [x] Publish current agent code and run one agent (scans saved posts only; no live X fetching).
 - [x] Vectors, hybrid search, Find Similar
 - [x] Scheduled AI agents with health dashboard
 - [x] Knowledge graph page
