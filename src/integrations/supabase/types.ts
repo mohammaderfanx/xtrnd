@@ -21,6 +21,7 @@ export type Database = {
           item_id: string
           similarity: number
         }
+        ComputedFields: never
         Insert: {
           agent_id: string
           created_at?: string
@@ -61,6 +62,7 @@ export type Database = {
           started_at: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           agent_id: string
           hits?: number
@@ -94,7 +96,7 @@ export type Database = {
       ai_agents: {
         Row: {
           created_at: string
-          criteria_config: Json
+          criteria_config: NonNullable<Json>
           embedded_query: string | null
           id: string
           is_active: boolean
@@ -104,9 +106,10 @@ export type Database = {
           system_prompt: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          criteria_config?: Json
+          criteria_config?: NonNullable<Json>
           embedded_query?: string | null
           id?: string
           is_active?: boolean
@@ -118,7 +121,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          criteria_config?: Json
+          criteria_config?: NonNullable<Json>
           embedded_query?: string | null
           id?: string
           is_active?: boolean
@@ -132,29 +135,30 @@ export type Database = {
       }
       ai_item_insights: {
         Row: {
-          actionable_quotes: Json
+          actionable_quotes: NonNullable<Json>
           generated_at: string
           id: string
           item_id: string
-          key_takeaways: Json
+          key_takeaways: NonNullable<Json>
           sentiment_score: number
           target_audience: string | null
         }
+        ComputedFields: never
         Insert: {
-          actionable_quotes?: Json
+          actionable_quotes?: NonNullable<Json>
           generated_at?: string
           id?: string
           item_id: string
-          key_takeaways?: Json
+          key_takeaways?: NonNullable<Json>
           sentiment_score?: number
           target_audience?: string | null
         }
         Update: {
-          actionable_quotes?: Json
+          actionable_quotes?: NonNullable<Json>
           generated_at?: string
           id?: string
           item_id?: string
-          key_takeaways?: Json
+          key_takeaways?: NonNullable<Json>
           sentiment_score?: number
           target_audience?: string | null
         }
@@ -174,6 +178,7 @@ export type Database = {
           day: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           day?: string
@@ -197,6 +202,7 @@ export type Database = {
           rate_limit_per_min: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -225,6 +231,7 @@ export type Database = {
           key_id: string
           window_start: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           key_id: string
@@ -253,6 +260,7 @@ export type Database = {
           script: string
           storage_path: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day: string
@@ -278,6 +286,7 @@ export type Database = {
           reputation_score: number
           submissions_count: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           handle: string
@@ -299,15 +308,16 @@ export type Database = {
       custom_signal_feeds: {
         Row: {
           created_at: string
-          filter_rules: Json
+          filter_rules: NonNullable<Json>
           id: string
           name: string
           user_id: string
           webhook_url: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          filter_rules?: Json
+          filter_rules?: NonNullable<Json>
           id?: string
           name: string
           user_id: string
@@ -315,7 +325,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          filter_rules?: Json
+          filter_rules?: NonNullable<Json>
           id?: string
           name?: string
           user_id?: string
@@ -329,6 +339,7 @@ export type Database = {
           enqueued_at: string
           item_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           enqueued_at?: string
@@ -359,6 +370,7 @@ export type Database = {
           retweets_count: number
           views_count: number
         }
+        ComputedFields: never
         Insert: {
           engagement_score?: number
           id?: string
@@ -397,6 +409,7 @@ export type Database = {
           tags: string[]
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           author_id: string
           comment_text?: string
@@ -439,6 +452,7 @@ export type Database = {
           embedding: string
           item_id: string
         }
+        ComputedFields: never
         Insert: {
           content_chunk: string
           created_at?: string
@@ -466,6 +480,7 @@ export type Database = {
           locked_until: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           locked_until: string
           name: string
@@ -482,6 +497,7 @@ export type Database = {
           source: string
           target: string
         }
+        ComputedFields: never
         Insert: {
           relation: string
           source: string
@@ -515,6 +531,7 @@ export type Database = {
           kind: string
           label: string
         }
+        ComputedFields: never
         Insert: {
           id: string
           kind: string
@@ -532,6 +549,7 @@ export type Database = {
           claimed_at: string
           item_id: string
         }
+        ComputedFields: never
         Insert: {
           claimed_at?: string
           item_id: string
@@ -559,12 +577,13 @@ export type Database = {
           created_at: string
           external_url: string
           id: string
-          metrics: Json
+          metrics: NonNullable<Json>
           submitted_by: string | null
           title_or_snippet: string
           type: Database["public"]["Enums"]["item_type"]
           rank_score: number | null
         }
+        ComputedFields: "rank_score"
         Insert: {
           author_avatar?: string | null
           author_handle: string
@@ -573,7 +592,7 @@ export type Database = {
           created_at?: string
           external_url: string
           id?: string
-          metrics?: Json
+          metrics?: NonNullable<Json>
           submitted_by?: string | null
           title_or_snippet: string
           type: Database["public"]["Enums"]["item_type"]
@@ -586,7 +605,7 @@ export type Database = {
           created_at?: string
           external_url?: string
           id?: string
-          metrics?: Json
+          metrics?: NonNullable<Json>
           submitted_by?: string | null
           title_or_snippet?: string
           type?: Database["public"]["Enums"]["item_type"]
@@ -600,6 +619,7 @@ export type Database = {
           item_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -632,6 +652,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           current_period_end?: string | null
           plan_tier?: Database["public"]["Enums"]["plan_tier"]
@@ -659,6 +680,7 @@ export type Database = {
           user_id: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           email?: string | null
           role?: Database["public"]["Enums"]["workspace_role"]
@@ -689,6 +711,7 @@ export type Database = {
           owner_id: string
           stripe_subscription_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -726,7 +749,7 @@ export type Database = {
       }
       api_plan_limit: { Args: { _uid: string }; Returns: number }
       bookmark_counts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           item_id: string
           saves: number
@@ -742,7 +765,7 @@ export type Database = {
         Returns: number
       }
       claim_signal_dispatch: { Args: { p_item_id: string }; Returns: boolean }
-      consume_ai_credit: { Args: never; Returns: number }
+      consume_ai_credit: { Args: Record<PropertyKey, never>; Returns: number }
       hybrid_search: {
         Args: {
           item_types?: Database["public"]["Enums"]["item_type"][]
