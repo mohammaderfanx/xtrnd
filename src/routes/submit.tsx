@@ -82,6 +82,7 @@ function Submit() {
       title_or_snippet: note.trim() || `Submitted from ${handle}`,
       metrics: { ...m, engagement_score: toScore(m) },
       submitted_by: session.user.id,
+      media_urls: (meta?.media ?? []).slice(0, 4),
     };
     // Optimistic: show it in the feed immediately, roll back on failure.
     const prev = qc.getQueryData<Item[]>(["items"]);

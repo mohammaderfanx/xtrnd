@@ -43,6 +43,13 @@
       "when": 1794225134979,
       "tag": "0005_restrict_phase4_collection_access",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796221412007,
+      "tag": "0006_phase5_plugins_media_skeptic_dossiers",
+      "breakpoints": true
     }
   ]
 }

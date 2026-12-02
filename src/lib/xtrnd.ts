@@ -110,3 +110,13 @@ export function useSession() {
   }, []);
   return { session, ready };
 }
+
+export const verificationsQuery = {
+  queryKey: ["verifications"],
+  staleTime: 60_000,
+  queryFn: async () => {
+    const { data, error } = await supabase.from("item_verifications").select("item_id, verdict, confidence, rationale");
+    if (error) throw error;
+    return Object.fromEntries((data ?? []).map((r) => [r.item_id, r])) as Record<string, { verdict: "verified" | "disputed" | "unverified"; confidence: number; rationale: string }>;
+  },
+};

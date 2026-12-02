@@ -1,6 +1,7 @@
 import { Bookmark, BookmarkCheck, Eye, Heart, Repeat2, ArrowUpRight, Sparkles } from "lucide-react";
 import { fmt, metricsOf, type Curator, type Item, type Velocity } from "@/lib/xtrnd";
-import { Avatar, CuratorBadge, ScoreBadge, ShareMenu, VelocityBadge } from "./ItemBits";
+import { Link } from "@tanstack/react-router";
+import { Avatar, CuratorBadge, ScoreBadge, ShareMenu, VelocityBadge, VerdictBadge } from "./ItemBits";
 
 type Props = { item: Item; saved: boolean; onToggle: () => void; velocity?: Velocity | undefined; curator?: Curator | undefined; onOpen?: (() => void) | undefined; onSimilar?: (() => void) | undefined };
 
@@ -17,12 +18,14 @@ export function TrendCard({ item, saved, onToggle, velocity = null, curator, onO
       <div className="flex items-center gap-3">
         <Avatar src={item.author_avatar} />
         <div className="min-w-0 flex-1 leading-tight">
-          <div className="truncate text-sm font-semibold">{item.author_name ?? item.author_handle}</div>
+          <Link to="/dossier/$handle" params={{ handle: item.author_handle.replace(/^@/, "") }} title="Open creator dossier" className="block truncate text-sm font-semibold hover:text-pro">{item.author_name ?? item.author_handle}</Link>
           <div className="truncate font-mono text-xs text-muted-foreground">{item.author_handle}</div>
         </div>
+        <VerdictBadge itemId={item.id} />
         <VelocityBadge v={velocity} />
       </div>
       <button onClick={onOpen} className="flex-1 text-left"><p className="line-clamp-5 min-h-[3lh] text-[15px] leading-relaxed text-foreground/90 hover:text-foreground">{item.title_or_snippet.slice(0, 280)}</p>
+        {item.media_description && !item.media_description.startsWith("(") && <span className="mt-2 block line-clamp-2 font-mono text-[11px] text-muted-foreground">🖼 {item.media_description}</span>}
         <span className="mt-2 inline-flex items-center gap-1 font-mono text-[11px] text-pro">⚡ AI Synthesis · open reader</span></button>
       <div className="flex items-center gap-4 font-mono text-xs text-muted-foreground">
         <span className="flex items-center gap-1"><Eye className="h-3.5 w-3.5" />{fmt(m.views)}</span>

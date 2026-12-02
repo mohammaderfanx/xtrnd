@@ -33,6 +33,7 @@ export function Header() {
         <nav className="ml-auto flex items-center gap-1 text-sm">
           <WorkspaceSwitcher />
           <Link to="/agents" className={nav} activeProps={{ className: "text-foreground" }}>Agents</Link>
+          <Link to="/marketplace" className={nav} activeProps={{ className: "text-foreground" }}>Plugins</Link>
           <Link to="/graph" className={nav} activeProps={{ className: "text-foreground" }}>Graph</Link>
           <Link to="/workspace" className={nav} activeProps={{ className: "text-foreground" }}>Workspace</Link>
           <Link to="/feeds" className={nav} activeProps={{ className: "text-foreground" }}>Feeds</Link>

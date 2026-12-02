@@ -19,12 +19,12 @@ export async function processEmbeddingQueue(admin: Admin, limit = 16) {
   const { data: queue } = await admin.from("embedding_queue").select("item_id, attempts").lt("attempts", 3).order("enqueued_at").limit(limit);
   if (!queue?.length) return { embedded: 0 };
   const ids = queue.map((q) => q.item_id);
-  const { data: items } = await admin.from("trending_items").select("id, title_or_snippet, author_handle, category, type").in("id", ids);
+  const { data: items } = await admin.from("trending_items").select("id, title_or_snippet, author_handle, category, type, media_description").in("id", ids);
   const live = items ?? [];
   const missing = ids.filter((id) => !live.some((i) => i.id === id));
   if (missing.length) await admin.from("embedding_queue").delete().in("item_id", missing);
   if (!live.length) return { embedded: 0 };
-  const chunks = live.map((i) => `${i.type} · ${i.category} · ${i.author_handle}\n${i.title_or_snippet}`.slice(0, 4000));
+  const chunks = live.map((i) => `${i.type} · ${i.category} · ${i.author_handle}\n${i.title_or_snippet}${i.media_description ? `\nImage: ${i.media_description}` : ""}`.slice(0, 4000));
   try {
     const vecs = await embed(chunks);
     const rows = live.map((i, n) => ({ item_id: i.id, embedding: toVec(vecs[n]!), content_chunk: chunks[n]!, created_at: new Date().toISOString() }));
@@ -76,8 +76,12 @@ export async function runAgent(admin: Admin, agentId: string) {
     const vec = await agentVector(admin, a, c);
     const { scanned, hits } = await evaluateAgent(admin, c, vec);
     if (hits.length) await admin.from("agent_hits").upsert(hits.map((h) => ({ agent_id: a.id, item_id: h.item_id, similarity: h.similarity })), { onConflict: "agent_id,item_id", ignoreDuplicates: true });
+    const { verifyItems, deliverToPlugins } = await import("./phase5.server");
+    const ids = hits.map((h) => h.item_id);
+    const verified = await verifyItems(admin, ids);
+    const delivered = await deliverToPlugins(admin, a.user_id, a.name, ids);
     const precision = scanned ? hits.length / scanned : null;
-    await admin.from("agent_runs").insert({ agent_id: a.id, scanned, hits: hits.length, precision, status: "ok", log: `Scanned ${scanned}, curated ${hits.length}` });
+    await admin.from("agent_runs").insert({ agent_id: a.id, scanned, hits: hits.length, precision, status: "ok", log: `Scanned ${scanned}, curated ${hits.length}, skeptic checked ${verified}, plugin deliveries ${delivered}` });
     await admin.from("ai_agents").update({ last_run_at: new Date().toISOString() }).eq("id", a.id);
     return { scanned, hits: hits.length };
   } catch (e) {
@@ -92,6 +96,8 @@ export async function runAgent(admin: Admin, agentId: string) {
 export async function agentTick(admin: Admin) {
   const { data: locked } = await admin.rpc("acquire_lease", { p_name: "agent-tick", p_seconds: 240 });
   if (!locked) return { skipped: true };
+  const { describePendingImages } = await import("./phase5.server");
+  await describePendingImages(admin).catch((e) => console.error("image pass failed", e));
   const emb = await processEmbeddingQueue(admin);
   const { data: agents } = await admin.from("ai_agents").select("id, last_run_at, criteria_config").eq("is_active", true).order("last_run_at", { ascending: true, nullsFirst: true }).limit(50);
   const due = (agents ?? []).filter((a) => !a.last_run_at || Date.now() - new Date(a.last_run_at).getTime() >= intervalMs((a.criteria_config as unknown as AgentCriteria).run_interval) - 60e3).slice(0, 10);

@@ -18,9 +18,11 @@ import { Route as DevelopersRouteImport } from './routes/developers'
 import { Route as DigestRouteImport } from './routes/digest'
 import { Route as FeedsRouteImport } from './routes/feeds'
 import { Route as GraphRouteImport } from './routes/graph'
+import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as SubmitRouteImport } from './routes/submit'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
+import { Route as DossierHandleRouteImport } from './routes/dossier/$handle'
 import { Route as ApiPublicJobsAgentTickRouteImport } from './routes/api/public/jobs/agent-tick'
 import { Route as ApiPublicV1FeedRouteImport } from './routes/api/public/v1/feed'
 import { Route as ApiPublicV1TrendingRouteImport } from './routes/api/public/v1/trending'
@@ -70,6 +72,11 @@ const GraphRoute = GraphRouteImport.update({
   path: '/graph',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MarketplaceRoute = MarketplaceRouteImport.update({
+  id: '/marketplace',
+  path: '/marketplace',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
@@ -83,6 +90,11 @@ const SubmitRoute = SubmitRouteImport.update({
 const WorkspaceRoute = WorkspaceRouteImport.update({
   id: '/workspace',
   path: '/workspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DossierHandleRoute = DossierHandleRouteImport.update({
+  id: '/dossier/$handle',
+  path: '/dossier/$handle',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicJobsAgentTickRoute = ApiPublicJobsAgentTickRouteImport.update({
@@ -111,9 +123,11 @@ export interface FileRoutesByFullPath {
   '/digest': typeof DigestRoute
   '/feeds': typeof FeedsRoute
   '/graph': typeof GraphRoute
+  '/marketplace': typeof MarketplaceRoute
   '/pricing': typeof PricingRoute
   '/submit': typeof SubmitRoute
   '/workspace': typeof WorkspaceRoute
+  '/dossier/$handle': typeof DossierHandleRoute
   '/api/public/jobs/agent-tick': typeof ApiPublicJobsAgentTickRoute
   '/api/public/v1/feed': typeof ApiPublicV1FeedRoute
   '/api/public/v1/trending': typeof ApiPublicV1TrendingRoute
@@ -128,9 +142,11 @@ export interface FileRoutesByTo {
   '/digest': typeof DigestRoute
   '/feeds': typeof FeedsRoute
   '/graph': typeof GraphRoute
+  '/marketplace': typeof MarketplaceRoute
   '/pricing': typeof PricingRoute
   '/submit': typeof SubmitRoute
   '/workspace': typeof WorkspaceRoute
+  '/dossier/$handle': typeof DossierHandleRoute
   '/api/public/jobs/agent-tick': typeof ApiPublicJobsAgentTickRoute
   '/api/public/v1/feed': typeof ApiPublicV1FeedRoute
   '/api/public/v1/trending': typeof ApiPublicV1TrendingRoute
@@ -146,9 +162,11 @@ export interface FileRoutesById {
   '/digest': typeof DigestRoute
   '/feeds': typeof FeedsRoute
   '/graph': typeof GraphRoute
+  '/marketplace': typeof MarketplaceRoute
   '/pricing': typeof PricingRoute
   '/submit': typeof SubmitRoute
   '/workspace': typeof WorkspaceRoute
+  '/dossier/$handle': typeof DossierHandleRoute
   '/api/public/jobs/agent-tick': typeof ApiPublicJobsAgentTickRoute
   '/api/public/v1/feed': typeof ApiPublicV1FeedRoute
   '/api/public/v1/trending': typeof ApiPublicV1TrendingRoute
@@ -165,9 +183,11 @@ export interface FileRouteTypes {
     | '/digest'
     | '/feeds'
     | '/graph'
+    | '/marketplace'
     | '/pricing'
     | '/submit'
     | '/workspace'
+    | '/dossier/$handle'
     | '/api/public/jobs/agent-tick'
     | '/api/public/v1/feed'
     | '/api/public/v1/trending'
@@ -182,9 +202,11 @@ export interface FileRouteTypes {
     | '/digest'
     | '/feeds'
     | '/graph'
+    | '/marketplace'
     | '/pricing'
     | '/submit'
     | '/workspace'
+    | '/dossier/$handle'
     | '/api/public/jobs/agent-tick'
     | '/api/public/v1/feed'
     | '/api/public/v1/trending'
@@ -199,9 +221,11 @@ export interface FileRouteTypes {
     | '/digest'
     | '/feeds'
     | '/graph'
+    | '/marketplace'
     | '/pricing'
     | '/submit'
     | '/workspace'
+    | '/dossier/$handle'
     | '/api/public/jobs/agent-tick'
     | '/api/public/v1/feed'
     | '/api/public/v1/trending'
@@ -217,9 +241,11 @@ export interface RootRouteChildren {
   DigestRoute: typeof DigestRoute
   FeedsRoute: typeof FeedsRoute
   GraphRoute: typeof GraphRoute
+  MarketplaceRoute: typeof MarketplaceRoute
   PricingRoute: typeof PricingRoute
   SubmitRoute: typeof SubmitRoute
   WorkspaceRoute: typeof WorkspaceRoute
+  DossierHandleRoute: typeof DossierHandleRoute
   ApiPublicJobsAgentTickRoute: typeof ApiPublicJobsAgentTickRoute
   ApiPublicV1FeedRoute: typeof ApiPublicV1FeedRoute
   ApiPublicV1TrendingRoute: typeof ApiPublicV1TrendingRoute
@@ -290,6 +316,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GraphRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/marketplace': {
+      id: '/marketplace'
+      path: '/marketplace'
+      fullPath: '/marketplace'
+      preLoaderRoute: typeof MarketplaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pricing': {
       id: '/pricing'
       path: '/pricing'
@@ -309,6 +342,13 @@ declare module '@tanstack/react-router' {
       path: '/workspace'
       fullPath: '/workspace'
       preLoaderRoute: typeof WorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dossier/$handle': {
+      id: '/dossier/$handle'
+      path: '/dossier/$handle'
+      fullPath: '/dossier/$handle'
+      preLoaderRoute: typeof DossierHandleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/jobs/agent-tick': {
@@ -345,9 +385,11 @@ const rootRouteChildren: RootRouteChildren = {
   DigestRoute: DigestRoute,
   FeedsRoute: FeedsRoute,
   GraphRoute: GraphRoute,
+  MarketplaceRoute: MarketplaceRoute,
   PricingRoute: PricingRoute,
   SubmitRoute: SubmitRoute,
   WorkspaceRoute: WorkspaceRoute,
+  DossierHandleRoute: DossierHandleRoute,
   ApiPublicJobsAgentTickRoute: ApiPublicJobsAgentTickRoute,
   ApiPublicV1FeedRoute: ApiPublicV1FeedRoute,
   ApiPublicV1TrendingRoute: ApiPublicV1TrendingRoute,

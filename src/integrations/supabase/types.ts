@@ -360,6 +360,31 @@ export type Database = {
           },
         ]
       }
+      entity_dossiers: {
+        Row: {
+          generated_at: string
+          handle: string
+          item_count: number
+          summary: string
+          themes: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          generated_at?: string
+          handle: string
+          item_count?: number
+          summary: string
+          themes?: string[]
+        }
+        Update: {
+          generated_at?: string
+          handle?: string
+          item_count?: number
+          summary?: string
+          themes?: string[]
+        }
+        Relationships: []
+      }
       item_analytics_history: {
         Row: {
           engagement_score: number
@@ -475,6 +500,39 @@ export type Database = {
           },
         ]
       }
+      item_verifications: {
+        Row: {
+          checked_at: string
+          confidence: number
+          item_id: string
+          rationale: string
+          verdict: Database["public"]["Enums"]["verdict"]
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string
+          confidence?: number
+          item_id: string
+          rationale?: string
+          verdict: Database["public"]["Enums"]["verdict"]
+        }
+        Update: {
+          checked_at?: string
+          confidence?: number
+          item_id?: string
+          rationale?: string
+          verdict?: Database["public"]["Enums"]["verdict"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "item_verifications_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: true
+            referencedRelation: "trending_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_leases: {
         Row: {
           locked_until: string
@@ -544,6 +602,119 @@ export type Database = {
         }
         Relationships: []
       }
+      plugin_deliveries: {
+        Row: {
+          created_at: string
+          event: string
+          id: string
+          install_id: string
+          item_id: string | null
+          status: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event: string
+          id?: string
+          install_id: string
+          item_id?: string | null
+          status?: number | null
+        }
+        Update: {
+          created_at?: string
+          event?: string
+          id?: string
+          install_id?: string
+          item_id?: string | null
+          status?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plugin_deliveries_install_id_fkey"
+            columns: ["install_id"]
+            isOneToOne: false
+            referencedRelation: "plugin_installs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plugin_deliveries_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "trending_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plugin_installs: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          plugin_id: string
+          signing_secret: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          plugin_id: string
+          signing_secret?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          plugin_id?: string
+          signing_secret?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plugin_installs_plugin_id_fkey"
+            columns: ["plugin_id"]
+            isOneToOne: false
+            referencedRelation: "plugins"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plugins: {
+        Row: {
+          author_id: string
+          created_at: string
+          description: string
+          events: string[]
+          id: string
+          is_public: boolean
+          name: string
+          webhook_url: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string
+          created_at?: string
+          description?: string
+          events?: string[]
+          id?: string
+          is_public?: boolean
+          name: string
+          webhook_url: string
+        }
+        Update: {
+          author_id?: string
+          created_at?: string
+          description?: string
+          events?: string[]
+          id?: string
+          is_public?: boolean
+          name?: string
+          webhook_url?: string
+        }
+        Relationships: []
+      }
       signal_dispatch_claims: {
         Row: {
           claimed_at: string
@@ -577,6 +748,8 @@ export type Database = {
           created_at: string
           external_url: string
           id: string
+          media_description: string | null
+          media_urls: string[]
           metrics: NonNullable<Json>
           submitted_by: string | null
           title_or_snippet: string
@@ -592,6 +765,8 @@ export type Database = {
           created_at?: string
           external_url: string
           id?: string
+          media_description?: string | null
+          media_urls?: string[]
           metrics?: NonNullable<Json>
           submitted_by?: string | null
           title_or_snippet: string
@@ -605,6 +780,8 @@ export type Database = {
           created_at?: string
           external_url?: string
           id?: string
+          media_description?: string | null
+          media_urls?: string[]
           metrics?: NonNullable<Json>
           submitted_by?: string | null
           title_or_snippet?: string
@@ -817,6 +994,7 @@ export type Database = {
         | "Crypto"
       item_type: "Post" | "Account" | "Community" | "Thread" | "Media"
       plan_tier: "Free" | "Pro" | "Enterprise"
+      verdict: "verified" | "disputed" | "unverified"
       workspace_role: "owner" | "editor" | "viewer"
     }
     CompositeTypes: {
@@ -954,6 +1132,7 @@ export const Constants = {
       ],
       item_type: ["Post", "Account", "Community", "Thread", "Media"],
       plan_tier: ["Free", "Pro", "Enterprise"],
+      verdict: ["verified", "disputed", "unverified"],
       workspace_role: ["owner", "editor", "viewer"],
     },
   },

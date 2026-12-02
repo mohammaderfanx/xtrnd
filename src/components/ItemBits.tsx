@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Share2, Link2, FileText, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { fmt, metricsOf, type Curator, type Item, type Velocity } from "@/lib/xtrnd";
+import { fmt, metricsOf, verificationsQuery, type Curator, type Item, type Velocity } from "@/lib/xtrnd";
 
 export function Avatar({ src, size = 36 }: { src: string | null; size?: number }) {
   const [loaded, setLoaded] = useState(false);
@@ -78,4 +79,18 @@ export function ShareMenu({ item }: { item: Item }) {
       </DropdownMenuContent>
     </DropdownMenu>
   );
+}
+
+const VERDICT = {
+  verified: { label: "✓ Verified", cls: "border-signal/40 text-signal" },
+  disputed: { label: "⚠ Disputed", cls: "border-hot/40 text-hot" },
+  unverified: { label: "? Unverified", cls: "text-muted-foreground" },
+} as const;
+
+/** Skeptic agent badge; renders nothing until the post has been checked. */
+export function VerdictBadge({ itemId }: { itemId: string }) {
+  const { data } = useQuery(verificationsQuery);
+  const v = data?.[itemId];
+  if (!v) return null;
+  return <span title={`Skeptic: ${v.rationale}`} className={`whitespace-nowrap rounded-sm border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${VERDICT[v.verdict].cls}`}>{VERDICT[v.verdict].label}</span>;
 }
