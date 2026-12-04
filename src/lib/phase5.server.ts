@@ -22,7 +22,7 @@ async function streamText(instructions: string, content: Content[]) {
 
 /** Describe chart/photo images on up to `limit` items so their content becomes searchable. */
 export async function describePendingImages(admin: Admin, limit = 4) {
-  const { data } = await admin.from("trending_items").select("id, media_urls").is("media_description", null).neq("media_urls", "{}").limit(limit);
+  const { data } = await admin.from("trending_items").select("id, media_urls").is("media_description", null).not("media_urls", "eq", "{}").limit(limit);
   let done = 0;
   for (const it of data ?? []) {
     try {

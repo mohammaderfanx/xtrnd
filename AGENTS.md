@@ -22,3 +22,5 @@
 - Workspace isolation is enforced by RLS via workspace_role_of(); members are only added through the owner-checked invite_workspace_member function.
 - Audio briefs are cached per day in a private storage bucket and served through short-lived signed URLs to avoid duplicate generation.
 - Phase 4 collections and vector RPCs require app sign-in; brief lookup checks caller RLS before issuing a signed audio URL, preventing anonymous enumeration.
+- Phase 5 AI work (image descriptions, Skeptic verdicts, plugin delivery, dossiers) lives in src/lib/phase5.server.ts and runs inside the existing agent tick/run, so it inherits the single-flight lease and per-run caps.
+- Marketplace plugins are webhook-only: deliveries are HMAC-signed with a per-install secret, limited to public https hosts, and deduplicated via plugin_deliveries; no user code runs in the app.

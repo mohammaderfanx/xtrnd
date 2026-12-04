@@ -86,7 +86,7 @@ function Submit() {
     };
     // Optimistic: show it in the feed immediately, roll back on failure.
     const prev = qc.getQueryData<Item[]>(["items"]);
-    qc.setQueryData<Item[]>(["items"], (old = []) => [{ ...row, created_at: new Date().toISOString(), rank_score: 1e9 } as Item, ...old]);
+    qc.setQueryData<Item[]>(["items"], (old = []) => [{ ...row, created_at: new Date().toISOString(), media_description: null, rank_score: 1e9 } as Item, ...old]);
     navigate({ to: "/" });
     toast.success("Indexed. It's live on Xtrnd.");
     supabase.from("trending_items").insert(row).then(({ error }) => {
