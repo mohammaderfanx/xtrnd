@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import type { ApiItem } from "./data/projections";
 import type { Database } from "@/integrations/supabase/types";
 
 const CORS = {
@@ -48,7 +49,7 @@ export async function authorize(request: Request) {
   return { sb, headers };
 }
 
-export function shape(i: Database["public"]["Tables"]["trending_items"]["Row"] & { rank_score?: number | null }) {
+export function shape(i: ApiItem) {
   return {
     id: i.id, type: i.type, category: i.category, text: i.title_or_snippet,
     author: { handle: i.author_handle, name: i.author_name, avatar: i.author_avatar },

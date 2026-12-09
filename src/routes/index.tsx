@@ -10,9 +10,11 @@ import { toast } from "sonner";
 import { SimilarDialog } from "@/components/SimilarDialog";
 import { semanticSearch } from "@/lib/intel.functions";
 import { TrendCard, TerminalRow } from "@/components/TrendCard";
+import { filterItems } from "@/lib/engine/query-compiler";
+import { velocitiesOf } from "@/lib/math/telemetry";
 import { useBookmarks } from "@/lib/bookmarks";
 import {
-  CATEGORIES, curatorsQuery, fuzzy, historyQuery, itemsQuery, metricsOf, savesQuery, velocityOf,
+  CATEGORIES, curatorsQuery, historyQuery, itemsQuery, savesQuery,
   type Category, type ItemType,
 } from "@/lib/xtrnd";
 
@@ -104,18 +106,10 @@ function Index() {
   const setViewP = (v: "grid" | "terminal") => { setView(v); localStorage.setItem("xtrnd-view", v); };
 
   const curatorById = useMemo(() => Object.fromEntries(curators.map((c) => [c.id, c])), [curators]);
-  const velocity = useMemo(() => Object.fromEntries(data.map((i) => [i.id, velocityOf(i, history, saves[i.id] ?? 0)])), [data, history, saves]);
-
-  const items = useMemo(() => {
-    const now = Date.now();
-    if (aiHits) return aiHits.ids.flatMap((id) => data.filter((i) => i.id === id));
-    return data
-      .filter((i) => tab === "All" || i.type === tab)
-      .filter((i) => !cat || i.category === cat)
-      .filter((i) => !time || now - new Date(i.created_at).getTime() <= time * 3600e3)
-      .filter((i) => !q.trim() || fuzzy(`${i.title_or_snippet} ${i.author_handle} ${i.author_name ?? ""} ${i.category} ${i.type} ${velocity[i.id] ?? ""}`, q))
-      .sort((a, b) => sort === "rank" ? (b.rank_score ?? 0) - (a.rank_score ?? 0) : metricsOf(b).engagement_score - metricsOf(a).engagement_score);
-  }, [data, q, tab, cat, time, sort, velocity, aiHits]);
+  const velocity = useMemo(() => velocitiesOf(data, history, saves), [data, history, saves]);
+  const items = useMemo(() => filterItems(data, {
+    q, tab, cat, time, sort, velocity, ...(aiHits ? { aiIds: aiHits.ids } : {}),
+  }), [data, q, tab, cat, time, sort, velocity, aiHits]);
 
   const pill = (on: boolean) => `whitespace-nowrap rounded-md px-3 py-1.5 transition-colors ${on ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"}`;
   const seg = (on: boolean) => `rounded-sm px-2.5 py-1.5 ${on ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground"}`;

@@ -2,21 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-type Rules = { keywords?: string[]; exclude?: string[]; match?: "any" | "all"; min_engagement?: number; categories?: string[]; handles?: string[]; types?: string[] };
-type ItemLite = { id: string; title_or_snippet: string; author_handle: string; category: string; type: string; external_url: string; metrics: unknown };
-
-export function matchesRules(item: ItemLite, r: Rules) {
-  const text = `${item.title_or_snippet} ${item.author_handle}`.toLowerCase();
-  const score = Number((item.metrics as { engagement_score?: number })?.engagement_score ?? 0);
-  if (r.min_engagement && score < r.min_engagement) return false;
-  if (r.categories?.length && !r.categories.includes(item.category)) return false;
-  if (r.types?.length && !r.types.includes(item.type)) return false;
-  if (r.handles?.length && !r.handles.map((h) => h.toLowerCase().replace(/^@?/, "@")).includes(item.author_handle.toLowerCase())) return false;
-  if (r.exclude?.some((k) => k && text.includes(k.toLowerCase()))) return false;
-  const kws = (r.keywords ?? []).filter(Boolean).map((k) => k.toLowerCase());
-  if (!kws.length) return true;
-  return r.match === "all" ? kws.every((k) => text.includes(k)) : kws.some((k) => text.includes(k));
-}
+import { matchesRules, type Rules, type ItemLite } from "./engine/query-compiler";
+export { matchesRules } from "./engine/query-compiler";
 
 /** Demo plan switch. Real Stripe checkout will replace this; until then anyone can toggle their own plan. */
 export const setDemoPlan = createServerFn({ method: "POST" })

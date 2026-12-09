@@ -5,7 +5,8 @@ import { useMemo, useState } from "react";
 import { Plus, Trash2, Send, Radio } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { matchesRules, testWebhook } from "@/lib/pro.functions";
+import { testWebhook } from "@/lib/pro.functions";
+import { compileRules } from "@/lib/engine/query-compiler";
 import { usePlan } from "@/lib/plan";
 import { CATEGORIES, TYPES, itemsQuery, type Category, type ItemType } from "@/lib/xtrnd";
 import { ProBadge, ProGate } from "@/components/ProBadge";
@@ -51,9 +52,10 @@ function Feeds() {
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const draft: Rules = { ...rules, keywords: list(kw), exclude: list(ex), handles: list(hd) };
-  const preview = useMemo(() => items.filter((i) => matchesRules(i, draft)), [items, kw, ex, hd, rules]);
+  const preview = useMemo(() => items.filter(compileRules(draft)), [items, kw, ex, hd, rules]);
   const active = feeds.find((f) => f.id === activeId);
-  const activeHits = active ? items.filter((i) => matchesRules(i, active.filter_rules as Rules)) : [];
+  const hitsByFeed = useMemo(() => Object.fromEntries(feeds.map((f) => [f.id, items.filter(compileRules(f.filter_rules as Rules))])), [feeds, items]);
+  const activeHits = active ? hitsByFeed[active.id] ?? [] : [];
 
   const loadTemplate = (t: (typeof TEMPLATES)[number]) => {
     setName(t.name); setRules(t.rules); setKw(t.rules.keywords.join(", ")); setEx(""); setHd("");
@@ -95,7 +97,7 @@ function Feeds() {
             {TEMPLATES.map((t) => (
               <div key={t.name} className="rounded-lg border p-4 opacity-80">
                 <div className="text-sm font-medium">{t.name}</div>
-                <div className="mt-1 font-mono text-[11px] text-muted-foreground">{items.filter((i) => matchesRules(i, t.rules)).length} matches right now</div>
+                <div className="mt-1 font-mono text-[11px] text-muted-foreground">{items.filter(compileRules(t.rules)).length} matches right now</div>
               </div>
             ))}
           </div>
@@ -135,7 +137,7 @@ function Feeds() {
             {feeds.length === 0 && <p className="rounded-lg border p-8 text-center text-sm text-muted-foreground">No feeds yet. Start from a template.</p>}
             {feeds.map((f) => {
               const r = f.filter_rules as Rules;
-              const hits = items.filter((i) => matchesRules(i, r)).length;
+              const hits = hitsByFeed[f.id]?.length ?? 0;
               return (
                 <div key={f.id} className={`rounded-lg border p-4 ${activeId === f.id ? "border-pro/50" : ""}`}>
                   <div className="flex items-center gap-2">

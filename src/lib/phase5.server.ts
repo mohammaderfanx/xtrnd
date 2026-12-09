@@ -46,7 +46,8 @@ export async function describePendingImages(admin: Admin, limit = 4) {
 export async function verifyItems(admin: Admin, itemIds: string[]) {
   if (!itemIds.length) return 0;
   const { data: done } = await admin.from("item_verifications").select("item_id").in("item_id", itemIds);
-  const todo = itemIds.filter((id) => !done?.some((d) => d.item_id === id)).slice(0, 5);
+  const checked = new Set((done ?? []).map((d) => d.item_id));
+  const todo = itemIds.filter((id) => !checked.has(id)).slice(0, 5);
   if (!todo.length) return 0;
   const { data: items } = await admin.from("trending_items").select("id, title_or_snippet, author_handle, media_description").in("id", todo);
   let n = 0;
@@ -72,18 +73,23 @@ export async function deliverToPlugins(admin: Admin, ownerId: string, agentName:
   const { data: installs } = await admin.from("plugin_installs").select("id, signing_secret, plugins(webhook_url, events)").eq("user_id", ownerId).eq("enabled", true);
   const active = (installs ?? []).filter((i) => i.plugins?.events.includes("agent.hit") && isSafePluginUrl(i.plugins.webhook_url));
   if (!active.length) return 0;
-  const { data: items } = await admin.from("trending_items").select("id, external_url, title_or_snippet, author_handle, category, type, media_description").in("id", itemIds);
-  const { data: verdicts } = await admin.from("item_verifications").select("item_id, verdict").in("item_id", itemIds);
+  const [{ data: items }, { data: verdicts }] = await Promise.all([
+    admin.from("trending_items").select("id, external_url, title_or_snippet, author_handle, category, type, media_description").in("id", itemIds),
+    admin.from("item_verifications").select("item_id, verdict").in("item_id", itemIds),
+  ]);
+  const verdictByItem = new Map((verdicts ?? []).map((v) => [v.item_id, v.verdict]));
   let sent = 0;
   for (const ins of active) {
+    const plugin = ins.plugins;
+    if (!plugin) continue;
     for (const it of items ?? []) {
       const { error: dup } = await admin.from("plugin_deliveries").insert({ install_id: ins.id, item_id: it.id, event: "agent.hit" });
       if (dup) continue; // already delivered
-      const body = JSON.stringify({ event: "agent.hit", agent: agentName, item: { ...it, verdict: verdicts?.find((v) => v.item_id === it.id)?.verdict ?? null }, sent_at: new Date().toISOString() });
+      const body = JSON.stringify({ event: "agent.hit", agent: agentName, item: { ...it, verdict: verdictByItem.get(it.id) ?? null }, sent_at: new Date().toISOString() });
       let status = 0;
       try {
         const sig = await signPayload(ins.signing_secret, body);
-        const r = await fetch(ins.plugins!.webhook_url, { method: "POST", headers: { "content-type": "application/json", "x-xtrnd-signature": `sha256=${sig}` }, body });
+        const r = await fetch(plugin.webhook_url, { method: "POST", headers: { "content-type": "application/json", "x-xtrnd-signature": `sha256=${sig}` }, body });
         status = r.status;
         if (r.ok) sent++;
       } catch { status = 0; }

@@ -6,3 +6,9 @@
 - [ ] Publish so scheduled runs use Phase 5 code (needs user go-ahead)
 # Earlier
 - [ ] Verify actual Slack/Discord delivery; blocked by absence of a real destination webhook.
+
+# Phase 6 — parity-preserving hardening
+- [ ] Consolidate shared queries, projections, filtering, and telemetry without changing contracts.
+- [ ] Remove independent query waterfalls and redundant per-item work.
+- [ ] Offload graph layout and verify unchanged positions and interaction.
+- [ ] Verify regression tests, signed-in flows, rendering, and record benchmark limitations.
