@@ -3,7 +3,6 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 import { matchesRules, type Rules, type ItemLite } from "./engine/query-compiler";
-export { matchesRules } from "./engine/query-compiler";
 
 /** Demo plan switch. Real Stripe checkout will replace this; until then anyone can toggle their own plan. */
 export const setDemoPlan = createServerFn({ method: "POST" })

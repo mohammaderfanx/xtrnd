@@ -112,7 +112,7 @@ function responseText(res: unknown) {
   return out.flatMap((o) => o.content ?? []).filter((c) => c.type === "output_text").map((c) => c.text ?? "").join("");
 }
 
-export async function writeText(instructions: string, input: string) {
+async function writeText(instructions: string, input: string) {
   const res = await generateResponse({ model: "openai/gpt-6-astra", instructions, input, reasoning: { effort: "low" } });
   return responseText(res).trim();
 }
@@ -143,4 +143,3 @@ export async function buildDailyBrief(admin: Admin, day: string) {
   return row;
 }
 
-export { parseNaturalQuery };

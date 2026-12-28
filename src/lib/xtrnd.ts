@@ -15,8 +15,7 @@ export const TYPES: ItemType[] = ["Post", "Account", "Thread", "Community", "Med
 
 export const fmt = (n: number) =>
   n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, "")}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : `${Math.round(n)}`;
-export { metricsOf, velocityOf } from "./math/telemetry";
-export { fuzzy } from "./engine/query-compiler";
+export { metricsOf } from "./math/telemetry";
 export { itemsQuery, historyQuery, savesQuery, curatorsQuery, verificationsQuery } from "./data/queries";
 
 export function detectType(url: string): ItemType {

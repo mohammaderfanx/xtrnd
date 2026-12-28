@@ -110,35 +110,3 @@ export const generateDailyBrief = createServerFn({ method: "POST" })
     }
   });
 
-export const linkedinDraft = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ itemIds: z.array(z.string().uuid()).min(1).max(10) }).parse(d))
-  .handler(async ({ data, context }) => {
-    const { data: items } = await context.supabase.from("trending_items").select("author_handle, title_or_snippet, external_url").in("id", data.itemIds);
-    if (!items?.length) return { ok: false as const, error: "No items selected" };
-    const { data: credit } = await context.supabase.rpc("consume_ai_credit");
-    if (credit === 0) return { ok: false as const, error: "You've used your free AI credits today. Upgrade to Pro for unlimited." };
-    const { writeText } = await import("./intel.server");
-    try {
-      const text = await writeText(
-        "Write a LinkedIn post (120-220 words) synthesizing these X.com signals for a professional audience. Hook first line, short paragraphs, 3 concise takeaways, credit authors by handle, end with a question. No hashtags spam (max 3). Don't invent facts.",
-        items.map((i) => `${i.author_handle}: ${i.title_or_snippet.slice(0, 600)} (${i.external_url})`).join("\n\n"),
-      );
-      return { ok: true as const, text };
-    } catch (e) {
-      console.error("linkedin draft failed", e);
-      return { ok: false as const, error: friendly(e, "Couldn't write the draft.") };
-    }
-  });
-
-export const sendToSlack = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ webhook: z.string().url().max(300), text: z.string().min(1).max(3500) }).parse(d))
-  .handler(async ({ data }) => {
-    const u = new URL(data.webhook);
-    if (u.protocol !== "https:" || u.hostname !== "hooks.slack.com") return { ok: false as const, error: "Use a Slack incoming webhook link (hooks.slack.com)." };
-    try {
-      const r = await fetch(u, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: data.text }), signal: AbortSignal.timeout(5000) });
-      return r.ok ? { ok: true as const } : { ok: false as const, error: `Slack rejected the message (${r.status})` };
-    } catch { return { ok: false as const, error: "Couldn't reach Slack" }; }
-  });
