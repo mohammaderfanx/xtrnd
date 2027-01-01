@@ -2,7 +2,7 @@
 import { generateEmbeddings, generateResponse, generateSpeech } from "@lovable.dev/ai-gateway";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { intervalMs, parseNaturalQuery, type AgentCriteria } from "./intel-rules";
+import { intervalMs, type AgentCriteria } from "./intel-rules";
 
 type Admin = SupabaseClient<Database>;
 export const EMBED_DIM = 1536;

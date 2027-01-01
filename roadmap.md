@@ -1,3 +1,9 @@
+# Codebase cleanup
+- [x] Audit source imports, routes, tests and dependency requirements.
+- [x] Remove unreachable UI files, unused hook, packages and uncalled helpers.
+- [x] Verify build checks, 20 local regression tests, all page shells and keyboard/audio controls.
+- [ ] Recheck live feed and four anonymous-access integration tests when Lovable Cloud stops returning HTTP 530.
+
 # Phase 5
 - [x] Webhook plugin marketplace (publish, install, signed delivery of agent picks, test, delivery log)
 - [x] Skeptic agent auto-checks every agent-picked post; badges on cards
